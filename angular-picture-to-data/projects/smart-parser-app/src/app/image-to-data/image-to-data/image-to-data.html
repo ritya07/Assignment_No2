@@ -1,0 +1,22 @@
+<div class="image-to-data-container">
+  <h2>Upload Image for Data Extraction</h2>
+
+  <mat-form-field appearance="fill">
+    <mat-label>Select Image</mat-label>
+    <input matInput type="text" [value]="selectedFile ? selectedFile.name : ''" readonly>
+    <input type="file" (change)="onFileSelected($event)" accept="image/*" hidden #fileInput>
+    <button mat-flat-button color="primary" matSuffix (click)="fileInput.click()">Browse</button>
+  </mat-form-field>
+
+  <button mat-raised-button color="primary" (click)="convertImageToData()" [disabled]="loading || !selectedFile">
+    Convert to Table
+  </button>
+
+  <div *ngIf="loading" class="loading-overlay">
+    <mat-spinner></mat-spinner>
+  </div>
+
+  <div *ngIf="errorMessage" class="error-message">
+    {{ errorMessage }}
+  </div>
+</div>

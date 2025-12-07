@@ -1,0 +1,25 @@
+<div class="product-details-container">
+  <mat-card *ngIf="product">
+    <mat-card-header>
+      <mat-card-title>{{ product.name }}</mat-card-title>
+      <mat-card-subtitle>{{ product.category }}</mat-card-subtitle>
+    </mat-card-header>
+    <mat-card-content>
+      <p><strong>Quantity:</strong> {{ product.quantity }}</p>
+      <p><strong>Price:</strong> {{ product.price | currency }}</p>
+      <p *ngIf="product.description"><strong>Description:</strong> {{ product.description }}</p>
+      <!-- Display any other dynamic fields -->
+      <ng-container *ngFor="let key of (product | keyvalue)">
+        <p *ngIf="!['id', 'name', 'category', 'quantity', 'price', 'description'].includes(key.key)">
+          <strong>{{ key.key | titlecase }}:</strong> {{ key.value }}
+        </p>
+      </ng-container>
+    </mat-card-content>
+    <mat-card-actions>
+      <button mat-raised-button color="accent" (click)="goBack()">Back</button>
+    </mat-card-actions>
+  </mat-card>
+  <div *ngIf="!product">
+    <p>Product not found.</p>
+  </div>
+</div>

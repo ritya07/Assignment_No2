@@ -1,0 +1,107 @@
+<div class="product-list-container">
+  <h2>Product List</h2>
+
+  <div class="summary-cards">
+    <mat-card class="summary-card mat-elevation-z2">
+      <mat-card-header>
+        <mat-card-title>Total Products</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h3>{{ totalProducts }}</h3>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="summary-card mat-elevation-z2">
+      <mat-card-header>
+        <mat-card-title>Inventory Value</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h3>{{ inventoryValue | currency }}</h3>
+      </mat-card-content>
+    </mat-card>
+
+    <mat-card class="summary-card mat-elevation-z2">
+      <mat-card-header>
+        <mat-card-title>Categories</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <h3>{{ numberOfCategories }}</h3>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <div class="view-toggle">
+    <button mat-raised-button color="accent" (click)="downloadCSV()" style="margin-right: 10px;">Download CSV</button>
+    <button mat-icon-button (click)="toggleView()">
+      <mat-icon>{{ isGridView ? 'table_rows' : 'grid_view' }}</mat-icon>
+    </button>
+  </div>
+
+  <mat-form-field>
+    <mat-label>Filter</mat-label>
+    <input matInput (keyup)="applyFilter($event)" placeholder="Ex. Mia" #input>
+  </mat-form-field>
+
+  <div *ngIf="!isGridView; else gridViewContent">
+    <table mat-table [dataSource]="dataSource" matSort class="mat-elevation-z8">
+
+      <!-- ID Column -->
+      <ng-container matColumnDef="id">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> ID </th>
+        <td mat-cell *matCellDef="let element"> {{element.id}} </td>
+      </ng-container>
+
+      <!-- Name Column -->
+      <ng-container matColumnDef="name">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Product Name </th>
+        <td mat-cell *matCellDef="let element"> {{element.name}} </td>
+      </ng-container>
+
+      <!-- Category Column -->
+      <ng-container matColumnDef="category">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Category </th>
+        <td mat-cell *matCellDef="let element"> {{element.category}} </td>
+      </ng-container>
+
+      <!-- Quantity Column -->
+      <ng-container matColumnDef="quantity">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Quantity </th>
+        <td mat-cell *matCellDef="let element"> {{element.quantity}} </td>
+      </ng-container>
+
+      <!-- Price Column -->
+      <ng-container matColumnDef="price">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Price </th>
+        <td mat-cell *matCellDef="let element"> {{element.price | currency}} </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" (click)="onRowClick(row)"></tr>
+
+      <!-- Row shown when there is no matching data. -->
+      <tr class="mat-row" *matNoDataRow>
+        <td class="mat-cell" colspan="{{displayedColumns.length}}">No data matching the filter "{{input.value}}"</td>
+      </tr>
+    </table>
+  </div>
+
+  <ng-template #gridViewContent>
+    <div class="product-grid">
+      <mat-card *ngFor="let product of dataSource.filteredData" class="product-card" (click)="onRowClick(product)">
+        <mat-card-header>
+          <mat-card-title>{{ product.name }}</mat-card-title>
+          <mat-card-subtitle>{{ product.category }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p>Quantity: {{ product.quantity }}</p>
+          <p>Price: {{ product.price | currency }}</p>
+        </mat-card-content>
+      </mat-card>
+      <div *ngIf="dataSource.filteredData.length === 0" class="mat-no-data-row">
+        No data matching the filter "{{input.value}}"
+      </div>
+    </div>
+  </ng-template>
+
+  <mat-paginator [pageSizeOptions]="[5, 10, 20]" showFirstLastButtons aria-label="Select page of products"></mat-paginator>
+</div>
